@@ -1,0 +1,12 @@
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+numpy==1.24.3
+pymavlink==2.4.40
+dronekit==2.9.2
+RPi.GPIO==0.7.1
+picamera2==0.3.13
+imutils==0.5.4
+scipy==1.11.3
+filterpy==1.4.5
+PyYAML==6.0.1
+loguru==0.7.2

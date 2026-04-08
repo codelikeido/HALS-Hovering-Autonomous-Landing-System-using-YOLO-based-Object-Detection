@@ -1,0 +1,18 @@
+[Unit]
+Description=HALS Autonomous Landing System
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/HALS
+ExecStart=/usr/bin/python3 /home/pi/HALS/main.py
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+Environment=PYTHONPATH=/home/pi/HALS
+
+[Install]
+WantedBy=multi-user.target

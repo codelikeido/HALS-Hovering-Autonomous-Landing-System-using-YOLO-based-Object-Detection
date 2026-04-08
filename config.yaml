@@ -1,0 +1,90 @@
+# ============================================================
+#  HALS — High-Speed Adaptive Landing System
+#  Master Configuration File
+# ============================================================
+
+camera:
+  index: 0                    # 0 = PiCamera / USB cam index
+  width: 640
+  height: 480
+  fps: 30
+  # Camera intrinsic matrix (calibrate with calibrate_camera.py)
+  # These are placeholder values — MUST be replaced after calibration
+  fx: 600.0
+  fy: 600.0
+  cx: 320.0
+  cy: 240.0
+  # Distortion coefficients [k1, k2, p1, p2, k3]
+  dist_coeffs: [-0.03, 0.05, 0.001, -0.001, 0.0]
+
+aruco:
+  dictionary: DICT_4X4_50     # ArUco dictionary type
+  marker_id: 42               # ID of the landing marker on platform
+  marker_size_m: 0.20         # Physical marker size in metres (20 cm)
+
+optical_flow:
+  # Lucas-Kanade params (Stage 3 - velocity estimation)
+  lk_max_corners: 200
+  lk_quality: 0.01
+  lk_min_distance: 10
+  lk_win_size: [21, 21]
+  lk_max_level: 3
+  # Farneback params (Stage 9 - touchdown detection)
+  fb_pyr_scale: 0.5
+  fb_levels: 3
+  fb_winsize: 15
+  fb_iterations: 3
+  fb_poly_n: 5
+  fb_poly_sigma: 1.2
+
+kalman:
+  # State: [x, y, vx, vy, ax, ay]  Measurement: [x, y, vx, vy]
+  process_noise_cov: 1e-4
+  measurement_noise_cov: 1e-2
+  error_cov_post: 1.0
+
+pid:
+  # Lateral alignment PID (pixels → velocity command m/s)
+  lateral_kp: 0.003
+  lateral_ki: 0.0001
+  lateral_kd: 0.001
+  max_lateral_vel: 1.5        # m/s max correction
+
+  # Descent PID (marker area → vertical velocity)
+  descent_kp: 0.0001
+  descent_ki: 0.00001
+  descent_kd: 0.00005
+  descent_target_area: 18000  # px² — marker area at touchdown height
+  max_descent_vel: 0.5        # m/s
+
+surface_validation:
+  max_slope_deg: 12.0         # abort if platform tilt > this
+  min_contour_area: 5000      # px² minimum for valid platform detection
+  max_aspect_ratio: 2.5       # ellipse fit — abort if more elongated
+
+touchdown:
+  flow_threshold: 2.0         # px/frame — below this = co-moving
+  area_delta_threshold: 50    # px²/frame — marker area must stabilize
+  confirm_frames: 5           # consecutive frames required
+  contact_gpio_pin: 17        # BCM pin for limit switch
+  gpio_enabled: true          # set false if no physical switch wired
+
+mavlink:
+  connection_string: "/dev/ttyAMA0"   # UART to Pixhawk
+  baud_rate: 57600
+  # Alternatives:
+  # USB:  "dev/ttyUSB0"
+  # UDP:  "udp:127.0.0.1:14550"  (for SITL simulation)
+  heartbeat_timeout: 10
+  command_timeout: 5.0
+
+fault_detection:
+  max_lost_frames: 10         # frames before abort
+  min_detection_confidence: 0.6
+  max_abort_altitude_m: 15.0  # only attempt land below this
+
+logging:
+  level: "DEBUG"
+  log_dir: "logs/"
+  save_video: false           # save annotated video to disk
+  video_path: "logs/flight.avi"
